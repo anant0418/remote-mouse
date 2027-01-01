@@ -59,7 +59,7 @@ object Icons {
 
 @Composable
 fun Theme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = darkColorScheme(primary = C.Blue, onPrimary = C.OnBlue, background = C.Ground, onBackground = C.Text, surface = C.Ground, onSurface = C.Text, onSurfaceVariant = C.Dim, outline = C.Line),
+    colorScheme = darkColorScheme(primary = C.Blue, onPrimary = C.OnBlue, background = C.Ground, onBackground = C.Text, surface = C.Ground, onSurface = C.Text, onSurfaceVariant = C.Dim, outline = C.Line, secondaryContainer = Color(0xFF44464F)),
 ) { Surface(color = C.Ground, contentColor = C.Text, modifier = Modifier.fillMaxSize(), content = content) }
 
 @Composable
