@@ -8,7 +8,7 @@ def dump():
         time.sleep(1)
     return ''
 def find(t):
-    for n in re.findall(r'<node [^>]*>',dump()):
+    for n in reversed(re.findall(r'<node [^>]*>',dump())):
         if f'text="{t}"' in n or f'content-desc="{t}"' in n:
             x1,y1,x2,y2=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()); return x1,y1,x2,y2
 def tap(t,wait=12):

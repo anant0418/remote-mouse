@@ -41,8 +41,8 @@ jobs:
           $P move -3000 -3000; /tmp/w; $P move 400 300; /tmp/w
           $P type "Namaste नमस्ते 👋 xyz"; screencapture -x shots/2-typed.png
           $P clip; pbpaste; echo
-          open -e /tmp/long.txt; sleep 2; $P scroll 1500; sleep 1; screencapture -x shots/3-scrolled.png
-          $P click right; sleep 1; screencapture -x shots/4-right.png; $P click left
+          open -e /tmp/long.txt; sleep 2; $P move -3000 -3000; $P move 200 340; $P scroll 1500; sleep 1; screencapture -x shots/3-scrolled.png
+          $P click right; sleep 1; screencapture -x shots/4-right.png; $P do Desktop; $P do Desktop
           $P do Search; sleep 1; screencapture -x shots/5-search.png; $P do Search
           $P do MissionControl; sleep 2; screencapture -x shots/6-mission.png; $P do MissionControl; sleep 1
           $P do Desktop; sleep 2; screencapture -x shots/7-desktop.png; $P do Desktop
