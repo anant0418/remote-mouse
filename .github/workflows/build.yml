@@ -1,5 +1,6 @@
 name: Try
-on: push
+on: {push: {branches: [try]}}
+permissions: {contents: write}
 jobs:
   phone:
     runs-on: ubuntu-latest
@@ -19,8 +20,9 @@ jobs:
       - if: always()
         run: cat mac.log; cp mac.log shots/ || true
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: phone-shots, path: shots}
+        run: |
+          git checkout -q --orphan shots-phone; git rm -rfq --cached .; git add -f shots
+          git -c user.name=ci -c user.email=ci@localhost commit -qm shots; git push -qf origin shots-phone
   mac:
     runs-on: macos-26
     timeout-minutes: 30
@@ -46,5 +48,6 @@ jobs:
           $P do Desktop; sleep 2; screencapture -x shots/7-desktop.png; $P do Desktop
           ($P stay &) ; sleep 2; open "mac/Phone Mouse.app"; sleep 3; screencapture -x shots/8-panel.png; cat app.log; cp app.log shots
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: mac-shots, path: shots}
+        run: |
+          git checkout -q --orphan shots-mac; git rm -rfq --cached .; git add -f shots
+          git -c user.name=ci -c user.email=ci@localhost commit -qm shots; git push -qf origin shots-mac

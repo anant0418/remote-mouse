@@ -16,7 +16,7 @@ def tap(t,wait=12):
         b=find(t)
         if b: adb('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)); print('tapped',t); time.sleep(1); return b
         time.sleep(1)
-    print('NOT FOUND',t); shot('missing'); return None
+    print('NOT FOUND',t,re.findall(r'(?:text|content-desc)="([^"]+)"',dump())); shot('missing'); return None
 n=0
 def shot(name):
     global n; n+=1; open(f'shots/{n:02d}-{name}.png','wb').write(adb('exec-out','screencap','-p').stdout); print('shot',name)
@@ -26,7 +26,7 @@ for d in '111111': tap(d)
 time.sleep(2); shot('wrong')
 for d in '482915': tap(d)
 time.sleep(3); shot('pad')
-b=find('Trackpad'); cx,cy=(b[0]+b[2])//2,(b[1]+b[3])//2
+b=find('Trackpad') or print(dump()) or [0,600,1080,1900]; cx,cy=(b[0]+b[2])//2,(b[1]+b[3])//2
 adb('shell','input','tap',str(cx-100),str(cy)); time.sleep(.6); adb('shell','input','swipe',str(cx-200),str(cy),str(cx+60),str(cy+100),'300'); time.sleep(.5); shot('moved')
 s=find('Scroll bar'); adb('shell','input','swipe',str((s[0]+s[2])//2),str(cy),str((s[0]+s[2])//2),str(cy+200),'400'); shot('scrolled')
 tap('Show gestures'); shot('gestures'); tap('Hide gestures'); tap('Keyboard'); adb('shell','input','text','hello'); time.sleep(1); shot('keys'); tap('Copy')
