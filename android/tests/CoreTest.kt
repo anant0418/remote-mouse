@@ -12,9 +12,9 @@ var failed = 0
 fun ok(name: String, x: Boolean) { println((if (x) "ok   " else "FAIL ") + name); if (!x) failed++ }
 
 /** A Mac written from PROTOCOL.md, for tests. */
-class FakeMac(val code: String) {
+class FakeMac(val code: String, at: Int = 0) {
     val id = Crypto.random(16); val keys = HashMap<String, ByteArray>(); val got = CopyOnWriteArrayList<ByteArray>()
-    val server = ServerSocket(0); val port get() = server.localPort
+    val server = ServerSocket(at); val port get() = server.localPort
     @Volatile var pairing = true
     init { thread(isDaemon = true) { while (true) { val s = server.accept(); thread(isDaemon = true) { try { serve(s) } catch (_: Exception) {} finally { s.close() } } } } }
     private fun serve(s: java.net.Socket) {
