@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.gradle/
+build/
+dist/
+local.properties
+.idea/
+*.iml
+*.app
+*.zip
+*.apk
