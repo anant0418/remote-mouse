@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21" # older ones split emoji that Android keeps whole
       - name: Test
         run: android/tests/run.sh
       - name: Build
