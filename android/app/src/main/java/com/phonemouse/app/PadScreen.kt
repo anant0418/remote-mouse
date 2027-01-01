@@ -47,8 +47,10 @@ private val GESTURES = listOf(
     "Side bar, or slide 2 fingers" to "Scroll", "Pinch" to "Zoom", "Tap, then slide" to "Drag", "3 fingers up" to "Mission Control", "3 fingers sideways" to "Switch desktop",
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Pad(m: AppModel) {
+    val typing = WindowInsets.isImeVisible
     val view = LocalView.current
     DisposableEffect(m.awake) { view.keepScreenOn = m.awake; onDispose { view.keepScreenOn = false } }
     var help by remember { mutableStateOf(false) }
@@ -73,7 +75,7 @@ fun Pad(m: AppModel) {
                     m.label, Modifier.padding(start = if (m.leftBar) 72.dp else 20.dp, end = 66.dp, top = 14.dp).height(48.dp).wrapContentHeight().semantics { liveRegion = LiveRegionMode.Polite },
                     C.Dim, 15.sp, lineHeight = 20.sp,
                 )
-                ScrollBar(m, Modifier.align(if (m.leftBar) Alignment.CenterStart else Alignment.CenterEnd).padding(start = 10.dp, end = 10.dp, top = 72.dp, bottom = 14.dp))
+                ScrollBar(m, Modifier.align(if (m.leftBar) Alignment.CenterStart else Alignment.CenterEnd).padding(start = 10.dp, end = 10.dp, top = if (typing) 62.dp else 72.dp, bottom = if (typing) 8.dp else 14.dp))
                 if (help) Column(
                     Modifier.padding(start = 12.dp, end = 12.dp, top = 68.dp, bottom = 12.dp).clip(RoundedCornerShape(20.dp)).background(C.Raised).verticalScroll(rememberScrollState()).padding(18.dp),
                     Arrangement.spacedBy(10.dp),
@@ -91,7 +93,8 @@ fun Pad(m: AppModel) {
 
         if (m.keysOpen && m.connected) Keys(m)
 
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        // The phone's own keyboard needs the room, and the pad has to stay usable above it.
+        if (!typing) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             BarButton(Icons.Keyboard, "Keyboard", m.keysOpen) { m.keysOpen = !m.keysOpen; help = false }
             BarButton(Icons.Windows, "Windows") { m.action(Action.MissionControl, "Mission Control") }
             BarButton(Icons.Desktop, "Desktop") { m.action(Action.Desktop, "Show desktop") }
@@ -142,7 +145,7 @@ private fun Touch(m: AppModel) {
 private fun ScrollBar(m: AppModel, modifier: Modifier) {
     var at by remember { mutableFloatStateOf(0f) }
     var held by remember { mutableStateOf(false) }
-    Box(
+    BoxWithConstraints(
         modifier.width(48.dp).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(C.Raised)
             .semantics {
                 contentDescription = "Scroll bar"
@@ -170,8 +173,8 @@ private fun ScrollBar(m: AppModel, modifier: Modifier) {
                 drawRoundRect(if (held) C.Blue else C.Line, Offset((size.width - w) / 2, (size.height - h) / 2 + at), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(w / 2))
             },
     ) {
-        Icon(Icons.Up, null, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(22.dp), C.Dim)
-        Icon(Icons.Down, null, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(22.dp), C.Dim)
+        if (maxHeight > 130.dp) Icon(Icons.Up, null, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(22.dp), C.Dim)
+        if (maxHeight > 130.dp) Icon(Icons.Down, null, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(22.dp), C.Dim)
     }
 }
 
