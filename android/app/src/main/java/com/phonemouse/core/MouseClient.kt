@@ -79,7 +79,7 @@ class MouseLink private constructor(
     }
 
     /** Never blocks. Movement that hasn't gone out yet is added together, so a slow network can't build up a lag. */
-    fun send(c: Command) = synchronized(lock) {
+    fun send(c: Command): Unit = synchronized(lock) {
         if (closed) return
         val last = queue.peekLast()
         when {

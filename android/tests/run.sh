@@ -2,11 +2,12 @@
 # Tests the phone's connection and gesture code without Android: ./run.sh, or ./run.sh interop on a Mac.
 set -euo pipefail
 cd "$(dirname "$0")"
-if ! command -v kotlinc >/dev/null; then
+# The same Kotlin version as the app, unless KOTLINC names another.
+if [ -z "${KOTLINC:-}" ]; then
   [ -d /tmp/kotlinc ] || { curl -fsSLo /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip; unzip -q /tmp/kotlin.zip -d /tmp; }
-  export PATH="/tmp/kotlinc/bin:$PATH"
+  KOTLINC=/tmp/kotlinc/bin/kotlinc
 fi
-kotlinc ../app/src/main/java/com/phonemouse/core/*.kt CoreTest.kt Interop.kt -include-runtime -d /tmp/mouse-tests.jar
+"$KOTLINC" ../app/src/main/java/com/phonemouse/core/*.kt CoreTest.kt Interop.kt -include-runtime -d /tmp/mouse-tests.jar
 if [ "${1:-}" != interop ]; then java -cp /tmp/mouse-tests.jar CoreTestKt; exit; fi
 (cd ../../mac && swift build --product PhoneMouseProbe)
 FOLDER="$(mktemp -d)"
